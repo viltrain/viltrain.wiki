@@ -44,6 +44,10 @@ $ sytemctl start serviced
 
 DOCKER_OPTS="--insecure-registry=https://index.docker.io -H tcp://0.0.0.0:4243 -H unix:///var/run/docker.sock"
 
+#Install redis
+
+docker run --name redis -d -p 6379:6379 redis
+
 #Install Jenkins
 https://github.com/jenkinsci/docker
 
