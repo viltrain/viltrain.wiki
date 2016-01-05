@@ -1,13 +1,13 @@
-Setup git server
+#Setup git server
 
 https://www.digitalocean.com/community/tutorials/how-to-use-gitolite-to-control-access-to-a-git-server-on-an-ubuntu-12-04-vps
 
 
-Install Docker
+#Install Docker
 https://docs.docker.com/engine/installation/ubuntulinux/
 
 
-Change Docker subnet
+#Change Docker subnet
 
 1. Stop the Resource Manager services running on the host (for example the entire Resource Manager application if this procedure is being completed on a master server).
 2. Shut down serviced and Docker on the host by typing the following on the host command line:
@@ -39,63 +39,31 @@ MASQUERADE all -- 192.168.9.0/24 0.0.0.0/0
 9. If you see those expected results, start serviced:
 $ sytemctl start serviced
 
-Configure docker
+#Configure docker
 /etc/default/docker
 
 DOCKER_OPTS="--insecure-registry=https://index.docker.io -H tcp://0.0.0.0:4243 -H unix:///var/run/docker.sock"
 
-Install Jenkins
+#Install Jenkins
 https://github.com/jenkinsci/docker
 
 docker run --name jenkins -d -p 8080:8080 -p 50000:50000 -v /home/viltrain/jenkins:/var/jenkins_home -v /var/run/docker.sock:/var/run/docker.sock -v $(which docker):/usr/bin/docker -v /usr/lib/x86_64-linux-gnu/libapparmor.so.1.1.0:/lib/x86_64-linux-gnu/libapparmor.so.1 jenkins
 
 
-Instal jenkins DSL en Git plugins
+#Instal jenkins DSL en Git plugins
 https://github.com/jenkinsci/job-dsl-plugin
 
-Configure Seed job
+#Configure Seed job
+[[DSL Jobs]]
 
-def project = 'NOA'
-def process = ("git ls-remote --heads git@172.26.54.32:noa").execute()
-process.in.eachLine { line ->               
-    out.println(line)
-    def branchName = line.split()[1].replaceAll('refs/heads/', '')
-    def jobName = "${project}-branch-${branchName}".replaceAll('/','-')
-    def tag = "${project}/${branchName}:latest".toLowerCase()
-    def containerName = "${project}-${branchName}".toLowerCase()
-    freeStyleJob(jobName) {
-        steps {
-            shell("git archive --format=tar.gz --remote=git@172.26.54.32:noa ${branchName} | sudo docker build -t ${tag} -")
-            shell("set +e; sudo docker stop ${containerName}; sudo docker rm ${containerName}; sudo docker run -d --name ${containerName} ${tag}")
-        }
-    }
-}
 
-listView("${project} branches") {
-    description("all branches for ${project}")
-    filterBuildQueue()
-    filterExecutors()
-    jobs {
-        regex(/NOA-branch-.+/)
-    }
-    columns {
-        status()
-        weather()
-        name()
-        lastSuccess()
-        lastFailure()
-        lastDuration()
-        buildButton()
-    }
-}
-
-Configure Stop Container job
+#Configure Stop Container job
 Build with parameter 'branch'
 tag=$(echo $branch | tr '[:upper:]' '[:lower:]')
 sudo docker stop "noa-$tag"; sudo docker rm "noa-$tag";
 
 
-Locally Update buildstep
+#Locally Update buildstep
 Git clone git clone https://github.com/progrium/buildstep.git
 Cd buildstep
 sudo docker build -t progrium/buildstep .
@@ -105,7 +73,7 @@ Cd tutum
 sudo docker build -t tutum/buildstep .
 
 
-Notes
+#Notes
 Build image from git repo with branch remotely
 
 git archive --format=tar.gz --remote=git@172.26.54.32:noa NOA-3 | \
